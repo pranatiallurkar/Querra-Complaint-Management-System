@@ -3,6 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Sign in or create an account on the Querra complaint management portal.">
     <title>Querra | Login</title>
     <link rel="stylesheet" href="/assets/style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -141,7 +142,7 @@
     </div>
 
     <script>
-      // Tab switching
+      // Switch between User Login and Sign Up tabs
       document.querySelectorAll('.tab-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const tab = btn.getAttribute('data-tab');
@@ -153,7 +154,7 @@
         });
       });
 
-      // Admin Login
+      // Admin Login: verify credentials and enforce admin role before redirecting
       document.getElementById('adminLoginForm').addEventListener('submit', async e => {
         e.preventDefault();
         const alertEl = document.getElementById('adminAlert');
@@ -178,7 +179,7 @@
         }
       });
 
-      // User Login
+      // User Login: authenticate and redirect based on returned account role
       document.getElementById('userLoginForm').addEventListener('submit', async e => {
         e.preventDefault();
         const alertEl = document.getElementById('userLoginAlert');
@@ -205,7 +206,7 @@
         }
       });
 
-      // User Signup
+      // User Signup: create a new user account and prefill the login form on success
       document.getElementById('userSignupForm').addEventListener('submit', async e => {
         e.preventDefault();
         const alertEl = document.getElementById('userSignupAlert');

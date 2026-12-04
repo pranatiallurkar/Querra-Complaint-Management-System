@@ -3,6 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Admin interface to filter, update statuses, and manage submitted complaints.">
     <title>Manage Complaints | Querra</title>
     <link rel="stylesheet" href="/assets/style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -80,11 +81,13 @@
     </div>
 
     <script>
+      // Stores the complaint ID currently selected in the status update modal
       let currentEditId = null;
 
       
         
 
+      // Populate both the filter dropdown and the modal status selector
       async function loadStatus(){
         const res = await fetch('/api/status');
         const json = await res.json();
@@ -95,6 +98,7 @@
         }
       }
 
+      // Fetch complaints matching active search, status, and priority filters
       async function fetchComplaints(){
         const q = document.getElementById('q').value.trim();
         const status = document.getElementById('statusFilter').value;
@@ -133,6 +137,7 @@
         </table>`;
       }
 
+      // Open and close the status-editing modal
       function openStatusModal(id, currentPriority) {
         currentEditId = id;
         document.getElementById('modalPrioritySelect').value = currentPriority || 'Low';
@@ -144,6 +149,7 @@
         currentEditId = null;
       }
 
+      // Save updated status, priority, and remarks for the active complaint and refresh the table
       document.getElementById('modalSaveBtn').addEventListener('click', async () => {
         if(!currentEditId) return;
         const statusId = document.getElementById('modalStatusSelect').value;
@@ -165,6 +171,7 @@
         fetchComplaints();
       });
 
+      // Permanently delete a complaint after user confirmation
       async function deleteComplaint(id){
         if(!confirm('Delete this complaint permanently?')) return;
         const res = await fetch(`/api/complaints/${id}`, {method:'DELETE'});

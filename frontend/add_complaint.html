@@ -3,6 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Submit a new complaint and assign its department and category.">
     <title>Add Complaint | Querra</title>
     <link rel="stylesheet" href="/assets/style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -82,6 +83,7 @@
     </div>
 
     <script>
+      // Track whether the logged-in user is an admin to show the user selector
       let isAdmin = false;
       const alertEl = document.getElementById('formAlert');
       const showAlert = (message, type='success') => {
@@ -92,6 +94,7 @@
        
         
 
+      // Verify active session, load departments, and populate user list for admins
       async function initializeForm(){
         try {
           const sessionRes = await fetch('/api/auth/session');
@@ -119,6 +122,7 @@
         }
       }
 
+      // Dynamically load categories belonging to the selected department
       document.getElementById('dept_id').addEventListener('change', async function(){
         const id = this.value;
         const catSelect = document.getElementById('category_id');
@@ -134,6 +138,7 @@
         }
       });
 
+      // Validate required form fields and submit complaint to the API
       document.getElementById('complaintForm').addEventListener('submit', async e => {
         e.preventDefault();
         const payload = Object.fromEntries(new FormData(e.target).entries());
