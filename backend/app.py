@@ -31,6 +31,7 @@ CORS(app)
 
 
 def login_required(func):
+    """Ensure an authenticated user session exists before accessing the endpoint."""
     @wraps(func)
     def wrapper(*args, **kwargs):
         if 'user_id' not in session:
@@ -40,6 +41,7 @@ def login_required(func):
 
 
 def admin_required(func):
+    """Restrict access to endpoints that require an active admin role."""
     @wraps(func)
     def wrapper(*args, **kwargs):
         if session.get('role') != 'admin':
@@ -49,6 +51,7 @@ def admin_required(func):
 
 
 def get_session_user():
+    """Fetch the currently logged-in user's profile from the database, or None."""
     user_id = session.get('user_id')
     if not user_id:
         return None
@@ -63,10 +66,13 @@ def get_session_user():
 
 @app.errorhandler(Exception)
 def handle_all_errors(e):
+    """Return consistent JSON error responses for HTTP and unexpected exceptions."""
     if isinstance(e, HTTPException):
         return jsonify({'success': False, 'error': e.description}), e.code
     return jsonify({'success': False, 'error': str(e)}), 500
 
+
+# --- Page Routes ---
 
 @app.route('/')
 def index_page():
@@ -172,8 +178,11 @@ def assets(filename):
     return send_from_directory(STATIC_DIR, filename)
 
 
+# --- Auth API ---
+
 @app.route('/api/auth/register', methods=['POST'])
 def api_register():
+    """Register a new standard user account with a hashed password."""
     data = request.get_json() or {}
     name = data.get('name', '').strip()
     email = data.get('email', '').strip().lower()
@@ -203,6 +212,7 @@ def api_register():
 
 @app.route('/api/auth/login', methods=['POST'])
 def api_login():
+    """Authenticate credentials and populate the server-side user session."""
     data = request.get_json() or {}
     email = data.get('email', '').strip().lower()
     password = data.get('password', '').strip()
@@ -229,6 +239,7 @@ def api_login():
 
 @app.route('/api/auth/session', methods=['GET'])
 def api_session():
+    """Return the active session user details or 401 when unauthenticated."""
     user = get_session_user()
     if not user:
         return jsonify({'success': False, 'error': 'Unauthorized'}), 401
@@ -237,13 +248,17 @@ def api_session():
 
 @app.route('/api/auth/logout', methods=['POST'])
 def api_logout():
+    """Clear the active user session."""
     session.clear()
     return jsonify({'success': True, 'message': 'Logged out successfully'})
 
 
+# --- User Profile & Reference Data API ---
+
 @app.route('/api/user/profile', methods=['GET', 'PUT'])
 @login_required
 def api_user_profile():
+    """Retrieve or update the logged-in user's name, email, and optional password."""
     user = get_session_user()
     if not user:
         return jsonify({'success': False, 'error': 'Unauthorized'}), 401
@@ -289,6 +304,7 @@ def api_user_profile():
 @app.route('/api/users', methods=['GET'])
 @login_required
 def api_users():
+    """List all users for admins, or return only the current user for standard accounts."""
     user = get_session_user()
     conn = get_connection()
     cur = conn.cursor(dictionary=True)
@@ -304,6 +320,7 @@ def api_users():
 
 @app.route('/api/departments', methods=['GET'])
 def api_departments():
+    """Return all departments ordered alphabetically for form dropdowns and filters."""
     conn = get_connection()
     cur = conn.cursor(dictionary=True)
     cur.execute('SELECT dept_id, dept_name FROM departments ORDER BY dept_name')
@@ -315,6 +332,7 @@ def api_departments():
 
 @app.route('/api/categories', methods=['GET'])
 def api_categories():
+    """Return complaint categories, optionally filtered by department ID."""
     dept_id = request.args.get('dept_id')
     conn = get_connection()
     cur = conn.cursor(dictionary=True)
@@ -330,6 +348,7 @@ def api_categories():
 
 @app.route('/api/status', methods=['GET'])
 def api_status():
+    """Return all available complaint status options."""
     conn = get_connection()
     cur = conn.cursor(dictionary=True)
     cur.execute('SELECT status_id, status_name FROM status ORDER BY status_id')
@@ -339,9 +358,12 @@ def api_status():
     return jsonify({'success': True, 'status': rows})
 
 
+# --- Complaints API ---
+
 @app.route('/api/complaints', methods=['GET', 'POST'])
 @login_required
 def api_complaints():
+    """List filtered complaints for the user/admin or create a new complaint."""
     user = get_session_user()
     admin = user['role'] == 'admin'
 
@@ -429,6 +451,7 @@ def api_complaints():
 @app.route('/api/complaints/<int:complaint_id>', methods=['GET', 'PUT', 'DELETE'])
 @login_required
 def api_complaint_detail(complaint_id):
+    """Fetch, update, or delete a specific complaint with role-based ownership checks."""
     user = get_session_user()
     admin = user['role'] == 'admin'
     conn = get_connection()
@@ -551,9 +574,12 @@ def mark_notifications_read():
     return jsonify({'success': True})
 
 
+# --- Dashboard & Admin API ---
+
 @app.route('/api/user/dashboard', methods=['GET'])
 @login_required
 def api_user_dashboard():
+    """Return complaint summary counts and the 5 most recent complaints for the user."""
     user = get_session_user()
     conn = get_connection()
     cur = conn.cursor(dictionary=True)
@@ -578,6 +604,7 @@ def api_user_dashboard():
 @app.route('/api/admin/dashboard', methods=['GET'])
 @admin_required
 def api_admin_dashboard():
+    """Return system-wide user, complaint, and department statistics for admins."""
     conn = get_connection()
     cur = conn.cursor(dictionary=True)
     cur.execute('SELECT COUNT(*) AS total_users FROM users')
@@ -602,6 +629,7 @@ def api_admin_dashboard():
 @app.route('/api/admin/users', methods=['GET'])
 @admin_required
 def api_admin_users():
+    """Return all registered users ordered by registration date descending."""
     conn = get_connection()
     cur = conn.cursor(dictionary=True)
     cur.execute('SELECT user_id, name, email, role, created_at FROM users ORDER BY created_at DESC')
@@ -614,6 +642,7 @@ def api_admin_users():
 @app.route('/api/admin/departments', methods=['GET', 'POST'])
 @admin_required
 def api_admin_departments():
+    """List existing departments or create a new department (admin only)."""
     conn = get_connection()
     cur = conn.cursor(dictionary=True)
     if request.method == 'GET':
@@ -650,6 +679,7 @@ def delete_department(dept_id):
 @app.route('/api/admin/categories', methods=['GET', 'POST'])
 @admin_required
 def api_admin_categories():
+    """List existing categories or add a category linked to a department (admin only)."""
     conn = get_connection()
     cur = conn.cursor(dictionary=True)
     if request.method == 'GET':
