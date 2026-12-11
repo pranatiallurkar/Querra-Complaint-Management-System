@@ -58,10 +58,10 @@ def get_session_user():
     conn = get_connection()
     cur = conn.cursor(dictionary=True)
     cur.execute('SELECT user_id, name, email, role FROM users WHERE user_id = %s', (user_id,))
-    user = cur.fetchone()
+    rows = cur.fetchall()
     cur.close()
     conn.close()
-    return user
+    return rows[0] if rows else None
 
 
 @app.errorhandler(Exception)
@@ -198,7 +198,7 @@ def api_register():
     conn = get_connection()
     cur = conn.cursor(dictionary=True)
     cur.execute('SELECT user_id FROM users WHERE email = %s', (email,))
-    if cur.fetchone():
+    if cur.fetchall():
         cur.close()
         conn.close()
         return jsonify({'success': False, 'error': 'Email already registered'}), 400
@@ -227,10 +227,14 @@ def api_login():
     conn = get_connection()
     cur = conn.cursor(dictionary=True)
     cur.execute('SELECT user_id, name, email, password, role FROM users WHERE email = %s', (email,))
-    user = cur.fetchone()
+    rows = cur.fetchall()
     cur.close()
     conn.close()
 
+    if len(rows) > 1:
+        return jsonify({'success': False, 'error': 'Multiple accounts found for this email. Please contact an administrator.'}), 409
+
+    user = rows[0] if rows else None
     if not user or not user.get('password') or not check_password_hash(user['password'], password):
         return jsonify({'success': False, 'error': 'Invalid login credentials'}), 401
 
@@ -296,7 +300,7 @@ def api_user_profile():
         return jsonify({'success': False, 'error': 'Password must be at least 6 characters'}), 400
 
     cur.execute('SELECT user_id FROM users WHERE email = %s AND user_id != %s', (email, user['user_id']))
-    if cur.fetchone():
+    if cur.fetchall():
         cur.close()
         conn.close()
         return jsonify({'success': False, 'error': 'Email already in use'}), 400
