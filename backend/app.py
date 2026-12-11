@@ -218,8 +218,8 @@ def api_register():
 def api_login():
     """Authenticate credentials and populate the server-side user session."""
     data = request.get_json() or {}
-    email = data.get('email', '').strip().lower()
-    password = data.get('password', '').strip()
+    email = (data.get('email') or '').strip().lower()
+    password = (data.get('password') or '').strip()
 
     if not email or not password:
         return jsonify({'success': False, 'error': 'Email and password are required'}), 400
@@ -231,7 +231,7 @@ def api_login():
     cur.close()
     conn.close()
 
-    if not user or not check_password_hash(user['password'], password):
+    if not user or not user.get('password') or not check_password_hash(user['password'], password):
         return jsonify({'success': False, 'error': 'Invalid login credentials'}), 401
 
     session['user_id'] = user['user_id']
