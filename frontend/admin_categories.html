@@ -67,21 +67,31 @@
       }
 
       async function fetchCats() {
-        const res = await fetch('/api/admin/categories');
-        const json = await res.json();
-        if(json.success) {
-           const rows = json.categories.map(c => `<tr>
-             <td>${c.category_id}</td>
-             <td><strong>${c.category_name}</strong></td>
-             <td><span class="badge" style="background:var(--glass-strong);">${deptMap[c.dept_id] || c.dept_id}</span></td>
-             <td style="text-align:right;">
-               <button class="btn btn-sm btn-outline" style="color:#ef4444;border-color:rgba(239,68,68,0.3);" onclick="deleteCat(${c.category_id})" title="Delete Category"><i class="fa fa-trash"></i></button>
-             </td>
-           </tr>`).join('');
-           document.getElementById('catTable').innerHTML = `<table>
-             <thead><tr><th>ID</th><th>Category Name</th><th>Department</th><th style="text-align:right;">Actions</th></tr></thead>
-             <tbody>${rows}</tbody>
-           </table>`;
+        try {
+          const res = await fetch('/api/admin/categories');
+          const json = await res.json();
+          if(!json.success) {
+            document.getElementById('catTable').innerHTML = '<div class="muted text-center" style="padding:30px;">Unable to load categories.</div>';
+            return;
+          }
+          if(!json.categories.length) {
+            document.getElementById('catTable').innerHTML = '<div class="muted text-center" style="padding:40px;"><i class="fa fa-tags" style="font-size:2rem;display:block;margin-bottom:8px;"></i>No categories found.</div>';
+            return;
+          }
+          const rows = json.categories.map(c => `<tr>
+            <td>${c.category_id}</td>
+            <td><strong>${c.category_name}</strong></td>
+            <td><span class="badge" style="background:var(--glass-strong);">${deptMap[c.dept_id] || c.dept_id}</span></td>
+            <td style="text-align:right;">
+              <button class="btn btn-sm btn-outline" style="color:#ef4444;border-color:rgba(239,68,68,0.3);" onclick="deleteCat(${c.category_id})" title="Delete Category"><i class="fa fa-trash"></i></button>
+            </td>
+          </tr>`).join('');
+          document.getElementById('catTable').innerHTML = `<table>
+            <thead><tr><th>ID</th><th>Category Name</th><th>Department</th><th style="text-align:right;">Actions</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>`;
+        } catch(e) {
+          document.getElementById('catTable').innerHTML = '<div class="muted text-center" style="padding:30px;">Error connecting to server.</div>';
         }
       }
 
@@ -99,11 +109,16 @@
       document.getElementById('addCatForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const payload = Object.fromEntries(new FormData(e.target).entries());
-        await fetch('/api/admin/categories', {
+        const res = await fetch('/api/admin/categories', {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
           body: JSON.stringify(payload)
         });
+        const json = await res.json();
+        if(!res.ok || !json.success) {
+          alert(json.error || 'Failed to add category');
+          return;
+        }
         e.target.reset();
         fetchCats();
       });

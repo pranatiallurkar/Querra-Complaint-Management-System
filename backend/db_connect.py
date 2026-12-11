@@ -1,27 +1,34 @@
-"""Database connection helper for MariaDB using the official mariadb driver."""
+"""Database connection helper for Aiven MySQL using mysql-connector-python."""
 
 import os
-import mariadb
-
-# db_connect.py — Database connection helper for MariaDB
-# Uses environment variables to configure the cloud/local database connection
+import mysql.connector
+from mysql.connector import Error
 
 
 def get_connection():
-    """Return a new MariaDB connection configured from environment variables."""
+    """Return an SSL-enabled MySQL connection configured from environment variables."""
+    required_vars = ("DB_HOST", "DB_USER", "DB_PASSWORD", "DB_NAME")
+    missing = [var for var in required_vars if not os.getenv(var)]
+    if missing:
+        raise RuntimeError(f"Missing required database environment variables: {', '.join(missing)}")
+
+    port_raw = (os.getenv("DB_PORT") or "3306").strip()
+    try:
+        port = int(port_raw)
+    except ValueError as e:
+        raise RuntimeError(f"Invalid DB_PORT value '{port_raw}': {e}")
+
     config = {
         "host": os.getenv("DB_HOST"),
-        "port": int(os.getenv("DB_PORT")),
+        "port": port,
         "user": os.getenv("DB_USER"),
         "password": os.getenv("DB_PASSWORD"),
         "database": os.getenv("DB_NAME"),
-        # Automatically commit single-statement queries unless managed explicitly
         "autocommit": True,
-        "ssl": True
+        "ssl_disabled": False,
     }
 
     try:
-        return mariadb.connect(**config)
-    except mariadb.Error as e:
-        # Surface a descriptive RuntimeError so Flask's error handler returns JSON
+        return mysql.connector.connect(**config)
+    except Error as e:
         raise RuntimeError(f"Database connection error: {e}")

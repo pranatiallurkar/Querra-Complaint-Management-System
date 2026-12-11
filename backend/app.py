@@ -24,7 +24,7 @@ STATIC_DIR = os.path.join(BASE_DIR, 'static')
 
 
 app = Flask(__name__, static_folder=FRONTEND_DIR, template_folder=FRONTEND_DIR)
-app.secret_key = 'replace_with_a_secure_random_key'
+app.secret_key = os.getenv('SECRET_KEY', 'replace_with_a_secure_random_key')
 app.config['SESSION_COOKIE_HTTPONLY'] = True
 app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
 CORS(app)
@@ -190,6 +190,10 @@ def api_register():
 
     if not name or not email or not password:
         return jsonify({'success': False, 'error': 'Name, email and password are required'}), 400
+    if '@' not in email or '.' not in email.split('@')[-1]:
+        return jsonify({'success': False, 'error': 'Please enter a valid email address'}), 400
+    if len(password) < 6:
+        return jsonify({'success': False, 'error': 'Password must be at least 6 characters'}), 400
 
     conn = get_connection()
     cur = conn.cursor(dictionary=True)
@@ -279,7 +283,17 @@ def api_user_profile():
     password = data.get('password', '').strip()
 
     if not name or not email:
+        cur.close()
+        conn.close()
         return jsonify({'success': False, 'error': 'Name and email are required'}), 400
+    if '@' not in email or '.' not in email.split('@')[-1]:
+        cur.close()
+        conn.close()
+        return jsonify({'success': False, 'error': 'Please enter a valid email address'}), 400
+    if password and len(password) < 6:
+        cur.close()
+        conn.close()
+        return jsonify({'success': False, 'error': 'Password must be at least 6 characters'}), 400
 
     cur.execute('SELECT user_id FROM users WHERE email = %s AND user_id != %s', (email, user['user_id']))
     if cur.fetchone():
@@ -618,7 +632,7 @@ def api_admin_dashboard():
     cur.execute('''SELECT d.dept_name, COUNT(c.complaint_id) AS total
                    FROM departments d
                    LEFT JOIN complaints c ON c.dept_id = d.dept_id
-                   GROUP BY d.dept_id
+                   GROUP BY d.dept_id, d.dept_name
                    ORDER BY total DESC''')
     department_stats = cur.fetchall()
     cur.close()

@@ -82,18 +82,26 @@
 
     <script>
 
-      document.getElementById('trackBtn').addEventListener('click', async () => {
+      async function trackComplaint() {
         const id = document.getElementById('trackId').value.trim();
         const resultArea = document.getElementById('resultArea');
         const errorMsg = document.getElementById('errorMsg');
-        
-        if(!id) return;
+        const trackBtn = document.getElementById('trackBtn');
 
         resultArea.style.display = 'none';
         errorMsg.classList.add('hidden');
 
+        if(!id || Number(id) <= 0) {
+          errorMsg.textContent = 'Please enter a valid Complaint ID.';
+          errorMsg.classList.remove('hidden');
+          return;
+        }
+
+        trackBtn.disabled = true;
+        trackBtn.textContent = 'Searching...';
+
         try {
-          const res = await fetch(`/api/complaints/${id}`);
+          const res = await fetch(`/api/complaints/${encodeURIComponent(id)}`);
           const json = await res.json();
           if(!json.success) {
              errorMsg.textContent = json.error || 'Complaint not found or permission denied';
@@ -123,14 +131,15 @@
 
           // Render Timeline
           const timelineHtml = c.updates && c.updates.length > 0 ? c.updates.map(u => {
-             const uStatusClass = u.status_name.toLowerCase() === 'resolved' ? 'resolved' :
-                                  u.status_name.toLowerCase() === 'open' ? 'open' : 'progress';
+             const uStatus = u.status_name || 'Updated';
+             const uStatusClass = uStatus.toLowerCase() === 'resolved' ? 'resolved' :
+                                  uStatus.toLowerCase() === 'open' ? 'open' : 'progress';
              return `
                <div style="display:flex; gap:16px; border-left:2px solid var(--border); padding-left:16px; position:relative;">
                  <div style="position:absolute; left:-7px; top:4px; width:12px; height:12px; border-radius:50%; background:var(--accent);"></div>
                  <div style="flex:1;">
                    <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
-                     <strong><span class="badge badge-${uStatusClass}" style="font-size:0.75rem;">${u.status_name}</span> Update by ${u.admin_name || 'Admin'}</strong>
+                     <strong><span class="badge badge-${uStatusClass}" style="font-size:0.75rem;">${uStatus}</span> Update by ${u.admin_name || 'Admin'}</strong>
                      <span class="small muted">${new Date(u.created_at).toLocaleString()}</span>
                    </div>
                    ${u.update_message ? `<div style="padding:8px; background:var(--glass-strong); border-radius:6px; font-size:0.9rem;">${u.update_message}</div>` : '<div class="muted small"><em>Status changed without remarks.</em></div>'}
@@ -145,7 +154,15 @@
         } catch(e) {
           errorMsg.textContent = 'Error tracking complaint.';
           errorMsg.classList.remove('hidden');
+        } finally {
+          trackBtn.disabled = false;
+          trackBtn.textContent = 'Search';
         }
+      }
+
+      document.getElementById('trackBtn').addEventListener('click', trackComplaint);
+      document.getElementById('trackId').addEventListener('keyup', e => {
+        if(e.key === 'Enter') trackComplaint();
       });
     </script>
   

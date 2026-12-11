@@ -53,21 +53,31 @@
     <script>
 
       async function fetchDepts() {
-        const res = await fetch('/api/admin/departments');
-        const json = await res.json();
-        if(json.success) {
-           const rows = json.departments.map(d => `<tr>
-             <td>${d.dept_id}</td>
-             <td><strong>${d.dept_name}</strong></td>
-             <td class="muted">${d.description}</td>
-             <td style="text-align:right;">
-               <button class="btn btn-sm btn-outline" style="color:#ef4444;border-color:rgba(239,68,68,0.3);" onclick="deleteDept(${d.dept_id})" title="Delete Department"><i class="fa fa-trash"></i></button>
-             </td>
-           </tr>`).join('');
-           document.getElementById('deptTable').innerHTML = `<table>
-             <thead><tr><th>ID</th><th>Name</th><th>Description</th><th style="text-align:right;">Actions</th></tr></thead>
-             <tbody>${rows}</tbody>
-           </table>`;
+        try {
+          const res = await fetch('/api/admin/departments');
+          const json = await res.json();
+          if(!json.success) {
+            document.getElementById('deptTable').innerHTML = '<div class="muted text-center" style="padding:30px;">Unable to load departments.</div>';
+            return;
+          }
+          if(!json.departments.length) {
+            document.getElementById('deptTable').innerHTML = '<div class="muted text-center" style="padding:40px;"><i class="fa fa-building" style="font-size:2rem;display:block;margin-bottom:8px;"></i>No departments found.</div>';
+            return;
+          }
+          const rows = json.departments.map(d => `<tr>
+            <td>${d.dept_id}</td>
+            <td><strong>${d.dept_name}</strong></td>
+            <td class="muted">${d.description || '—'}</td>
+            <td style="text-align:right;">
+              <button class="btn btn-sm btn-outline" style="color:#ef4444;border-color:rgba(239,68,68,0.3);" onclick="deleteDept(${d.dept_id})" title="Delete Department"><i class="fa fa-trash"></i></button>
+            </td>
+          </tr>`).join('');
+          document.getElementById('deptTable').innerHTML = `<table>
+            <thead><tr><th>ID</th><th>Name</th><th>Description</th><th style="text-align:right;">Actions</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>`;
+        } catch(e) {
+          document.getElementById('deptTable').innerHTML = '<div class="muted text-center" style="padding:30px;">Error connecting to server.</div>';
         }
       }
 
@@ -85,11 +95,16 @@
       document.getElementById('addDeptForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const payload = Object.fromEntries(new FormData(e.target).entries());
-        await fetch('/api/admin/departments', {
+        const res = await fetch('/api/admin/departments', {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
           body: JSON.stringify(payload)
         });
+        const json = await res.json();
+        if(!res.ok || !json.success) {
+          alert(json.error || 'Failed to add department');
+          return;
+        }
         e.target.reset();
         fetchDepts();
       });

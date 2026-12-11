@@ -38,20 +38,30 @@
     <script>
 
       async function fetchUsers() {
-        const res = await fetch('/api/admin/users');
-        const json = await res.json();
-        if(json.success) {
-           const rows = json.users.map(u => `<tr>
-             <td>${u.user_id}</td>
-             <td><strong>${u.name}</strong></td>
-             <td>${u.email}</td>
-             <td><span class="badge ${u.role==='admin'?'badge-high':'badge-low'}">${u.role.toUpperCase()}</span></td>
-             <td class="small muted">${new Date(u.created_at).toLocaleDateString()}</td>
-           </tr>`).join('');
-           document.getElementById('usersTable').innerHTML = `<table>
-             <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Role</th><th>Registered</th></tr></thead>
-             <tbody>${rows}</tbody>
-           </table>`;
+        try {
+          const res = await fetch('/api/admin/users');
+          const json = await res.json();
+          if(!json.success) {
+            document.getElementById('usersTable').innerHTML = '<div class="muted text-center" style="padding:30px;">Unable to load users.</div>';
+            return;
+          }
+          if(!json.users.length) {
+            document.getElementById('usersTable').innerHTML = '<div class="muted text-center" style="padding:40px;"><i class="fa fa-users" style="font-size:2rem;display:block;margin-bottom:8px;"></i>No users found.</div>';
+            return;
+          }
+          const rows = json.users.map(u => `<tr>
+            <td>${u.user_id}</td>
+            <td><strong>${u.name}</strong></td>
+            <td>${u.email}</td>
+            <td><span class="badge ${u.role==='admin'?'badge-high':'badge-low'}">${u.role.toUpperCase()}</span></td>
+            <td class="small muted">${new Date(u.created_at).toLocaleDateString()}</td>
+          </tr>`).join('');
+          document.getElementById('usersTable').innerHTML = `<table>
+            <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Role</th><th>Registered</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>`;
+        } catch(e) {
+          document.getElementById('usersTable').innerHTML = '<div class="muted text-center" style="padding:30px;">Error connecting to server.</div>';
         }
       }
       fetchUsers();
