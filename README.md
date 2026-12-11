@@ -266,7 +266,7 @@ The project demonstrates the practical implementation of software engineering co
 ## 15. Developer
 
 **Pranati Allurkar**
-
+**Piyush Kumar**
 GitHub Repository:  
 https://github.com/pranatiallurkar/Querra-Complaint-Management-System
 
