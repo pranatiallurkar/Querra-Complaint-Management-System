@@ -1,3 +1,5 @@
+"""One-off script to inject the logout confirmation modal into frontend HTML files."""
+
 import os
 import re
 

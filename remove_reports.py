@@ -1,3 +1,5 @@
+"""One-off script to remove the admin reports navigation link from frontend HTML files."""
+
 import os
 import re
 
