@@ -1,3 +1,5 @@
+"""One-off script to remove stray redirect snippets anywhere in frontend HTML files."""
+
 import os
 import re
 

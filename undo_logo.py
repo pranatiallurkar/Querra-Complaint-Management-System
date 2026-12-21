@@ -1,3 +1,5 @@
+"""One-off script to revert image logos back to text logos in frontend HTML files."""
+
 import os
 import re
 

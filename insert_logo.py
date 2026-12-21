@@ -1,3 +1,5 @@
+"""One-off script to replace text logos with image logos in frontend HTML files."""
+
 import os
 
 d = 'frontend/'

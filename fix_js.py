@@ -1,3 +1,5 @@
+"""One-off script to clean up leftover redirect fragments in frontend HTML files."""
+
 import os
 import re
 

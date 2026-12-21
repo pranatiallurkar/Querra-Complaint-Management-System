@@ -1,3 +1,5 @@
+"""One-off script to update legacy ComplainX branding to Querra in frontend HTML files."""
+
 import os
 
 d = 'frontend/'
