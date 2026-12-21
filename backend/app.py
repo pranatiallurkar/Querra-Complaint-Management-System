@@ -76,7 +76,8 @@ def handle_all_errors(e):
 
 @app.route('/')
 def index_page():
-    return redirect('/login')
+    """Serve the public Querra landing page."""
+    return send_from_directory(FRONTEND_DIR, 'index.html')
 
 
 @app.route('/login')

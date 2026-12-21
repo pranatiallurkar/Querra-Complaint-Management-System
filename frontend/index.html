@@ -2,160 +2,652 @@
 <html lang="en">
   <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Complaint Dashboard | Querra</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Querra is a unified Complaint Management System to submit, track, manage, and resolve complaints transparently.">
+    <title>Querra | Complaint Management System</title>
     <link rel="stylesheet" href="/assets/style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  </head>
-  <body>
-    <div class="app">
-      <aside class="sidebar">
-        <div class="brand"><div class="logo">Q</div><div>Querra</div></div>
-        <nav class="nav">
-          <a class="active" href="/"><i class="fa fa-gauge-high"></i> Dashboard</a>
-          <a href="/login"><i class="fa fa-right-to-bracket"></i> Login</a>
-          <a href="/login"><i class="fa fa-user-plus"></i> Register</a>
-        </nav>
-        <div class="footer">v2.0 <span class="small muted">System portal</span></div>
-      </aside>
+    <style>
+      .landing-page {
+        min-height: 100vh;
+        background:
+          radial-gradient(circle at 12% 28%, rgba(245, 158, 11, 0.10), transparent 36%),
+          radial-gradient(circle at 82% 24%, rgba(124, 92, 252, 0.16), transparent 40%),
+          radial-gradient(circle at 65% 78%, rgba(56, 209, 255, 0.08), transparent 38%),
+          linear-gradient(160deg, #131722 0%, #0d1220 55%, #0a0e1a 100%);
+        color: var(--text);
+        overflow-x: hidden;
+      }
 
-      <main class="main">
-        <div class="topbar">
-          <div class="searchbox">
-            <i class="fa fa-search muted"></i>
-            <input id="globalSearch" placeholder="Search system public info..."/>
-          </div>
-          <div class="actions">
-            <a class="btn btn-primary" href="/login"><i class="fa fa-right-to-bracket"></i> Sign In</a>
-          </div>
-        </div>
+      .landing-nav {
+        max-width: 1220px;
+        margin: 0 auto;
+        padding: 20px 28px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+      }
 
-        <section class="hero-panel">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:20px;">
-            <div>
-              <h1 style="margin:0;font-family:var(--font-display);font-size:1.8rem;margin-bottom:8px;">Welcome to Querra</h1>
-              <p class="muted">Modern complaint management with powerful tracking and analytics.</p>
-            </div>
-            <div style="display:flex;gap:12px;align-items:center">
-              <a class="btn btn-outline" href="/login">Submit Complaint</a>
-              <div class="loader" id="heroLoader" style="display:none;width:24px;height:24px;border-width:2px;"></div>
-            </div>
-          </div>
-        </section>
+      .landing-brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        font-family: var(--font-display);
+        font-size: 1.35rem;
+        font-weight: 800;
+        letter-spacing: -0.3px;
+      }
 
-        <section class="cards" aria-label="Summary cards">
-          <div class="card">
-            <div class="icon purple"><i class="fa fa-file-lines"></i></div>
-            <div class="title">Total Complaints</div>
-            <div class="value" id="totalComplaints">—</div>
-            <div class="trend muted">System wide</div>
-          </div>
-          <div class="card">
-            <div class="icon orange"><i class="fa fa-hourglass-half"></i></div>
-            <div class="title">Open</div>
-            <div class="value" id="openCount">—</div>
-            <div class="trend muted">Pending resolution</div>
-          </div>
-          <div class="card">
-            <div class="icon red"><i class="fa fa-triangle-exclamation"></i></div>
-            <div class="title">High Priority</div>
-            <div class="value" id="highCount">—</div>
-            <div class="trend muted">Needs attention</div>
-          </div>
-          <div class="card">
-            <div class="icon blue"><i class="fa fa-building"></i></div>
-            <div class="title">Departments</div>
-            <div class="value" id="deptCount">—</div>
-            <div class="trend muted">Active departments</div>
-          </div>
-        </section>
+      .landing-brand .brand-mark {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, var(--accent), var(--cyan));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 1.05rem;
+        box-shadow: 0 8px 24px rgba(124, 92, 252, 0.35);
+      }
 
-        <section class="panel">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
-            <h3 class="section-heading" style="margin:0"><i class="fa fa-clock-rotate-left" style="color:var(--accent);margin-right:8px;"></i>Recent Activity</h3>
-            <div class="muted small"><i class="fa fa-sync-alt"></i> Auto-refresh</div>
-          </div>
+      .landing-links {
+        display: flex;
+        align-items: center;
+        gap: 28px;
+        color: var(--muted);
+        font-size: 0.92rem;
+        font-weight: 500;
+      }
 
-          <div id="previewTable" class="table-wrapper">
-            <div style="text-align:center;padding:40px 0;"><div class="loader" style="margin:0 auto 12px;"></div></div>
-          </div>
-        </section>
+      .landing-links a:hover {
+        color: var(--text);
+      }
 
-        <div class="footer-bar">© 2026 Querra — Modern, elegant system</div>
-      </main>
-    </div>
+      .hero-stage {
+        position: relative;
+        max-width: 1220px;
+        margin: 12px auto 32px;
+        padding: 44px 36px;
+        border-radius: 24px;
+        background: linear-gradient(145deg, rgba(22, 28, 43, 0.92), rgba(14, 18, 30, 0.96));
+        border: 1px solid rgba(255, 255, 255, 0.07);
+        box-shadow: 0 28px 70px rgba(0, 0, 0, 0.45);
+        display: grid;
+        grid-template-columns: 1.02fr 1.18fr;
+        align-items: center;
+        gap: 32px;
+        overflow: hidden;
+      }
 
-    <script>
-      const fetchData = async () => {
-        try{
-          document.getElementById('heroLoader').style.display='inline-block';
-          // Using a public-friendly endpoint if one existed, 
-          // or gracefully handling failure if the api requires login.
-          // Since index was accessing /api/complaints, we wrap in try-catch
-          const res = await fetch('/api/complaints');
-          if(res.status === 401) {
-             document.getElementById('previewTable').innerHTML = '<div class="muted text-center" style="padding:40px;"><i class="fa fa-lock" style="font-size:2rem;display:block;margin-bottom:8px;"></i>Please login to view system data</div>';
-             document.querySelectorAll('.value').forEach(el => el.textContent = '-');
-             return;
-          }
-          
-          const json = await res.json();
-          if(!json.success) throw new Error(json.error || 'Failed');
-          const data = json.data || [];
-          document.getElementById('totalComplaints').textContent = data.length;
-          document.getElementById('openCount').textContent = data.filter(c=>c.status_name && c.status_name.toLowerCase().includes('open')).length;
-          document.getElementById('highCount').textContent = data.filter(c=>c.priority && c.priority.toLowerCase()==='high').length;
-          const depts = new Set(data.map(d=>d.dept_name));
-          document.getElementById('deptCount').textContent = depts.size;
+      /* Left and right vertical accent bars inspired by the reference visual */
+      .hero-stage::before,
+      .hero-stage::after {
+        content: '';
+        position: absolute;
+        width: 5px;
+        border-radius: 999px;
+        background: linear-gradient(180deg, #f59e0b, #f97316);
+      }
 
-          const rows = data.slice(0,6).map(c => {
-             const statusClass = c.status_name.toLowerCase() === 'resolved' ? 'resolved' :
-                                 c.status_name.toLowerCase() === 'open' ? 'open' : 'progress';
-             return `<tr>
-               <td><span class="small muted">#${c.complaint_id}</span></td>
-               <td><strong>${c.title}</strong></td>
-               <td>${c.dept_name || '—'}</td>
-               <td><span class="badge badge-${statusClass}">${c.status_name}</span></td>
-             </tr>`;
-          }).join('') || '<tr><td colspan=4 class="muted text-center" style="padding:20px;">No recent activity</td></tr>';
-          
-          document.getElementById('previewTable').innerHTML = `<table>
-            <thead><tr><th>ID</th><th>Title</th><th>Department</th><th>Status</th></tr></thead>
-            <tbody>${rows}</tbody>
-          </table>`;
-        }catch(err){
-          console.error(err);
-        }finally{
-          document.getElementById('heroLoader').style.display='none';
+      .hero-stage::before {
+        left: 0;
+        bottom: 42px;
+        height: 46%;
+      }
+
+      .hero-stage::after {
+        right: 0;
+        bottom: 42px;
+        height: 22%;
+      }
+
+      .hero-copy {
+        padding-left: 10px;
+        z-index: 2;
+      }
+
+      .hero-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 14px;
+        border-radius: 999px;
+        background: rgba(245, 158, 11, 0.12);
+        border: 1px solid rgba(245, 158, 11, 0.28);
+        color: #fbbf24;
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.9px;
+        text-transform: uppercase;
+        margin-bottom: 20px;
+      }
+
+      .hero-headline {
+        font-family: var(--font-display);
+        font-size: clamp(2.25rem, 4.3vw, 3.65rem);
+        font-weight: 800;
+        line-height: 1.04;
+        letter-spacing: -0.8px;
+        text-transform: uppercase;
+        margin-bottom: 18px;
+        background: linear-gradient(135deg, #f59e0b 0%, #fb923c 55%, #fbbf24 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .hero-tagline {
+        font-size: 1.05rem;
+        color: var(--text-secondary);
+        line-height: 1.65;
+        max-width: 490px;
+        margin-bottom: 28px;
+      }
+
+      .hero-cta-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        margin-bottom: 26px;
+      }
+
+      .btn-amber {
+        background: linear-gradient(135deg, #f59e0b, #ea580c);
+        color: #fff;
+        border: none;
+        box-shadow: 0 10px 26px rgba(245, 158, 11, 0.28);
+      }
+
+      .btn-amber:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 14px 30px rgba(245, 158, 11, 0.38);
+      }
+
+      .hero-meta-strip {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 18px;
+        color: var(--muted);
+        font-size: 0.84rem;
+      }
+
+      .hero-meta-strip span {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+      }
+
+      .hero-meta-strip i {
+        color: #fbbf24;
+      }
+
+      .hero-visual {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 2;
+      }
+
+      .iso-svg {
+        width: 100%;
+        max-width: 620px;
+        height: auto;
+        filter: drop-shadow(0 24px 48px rgba(0, 0, 0, 0.38));
+      }
+
+      .iso-float-1 { animation: floatSlow 5.5s ease-in-out infinite; }
+      .iso-float-2 { animation: floatSlow 6.2s ease-in-out 0.6s infinite; }
+      .iso-float-3 { animation: floatSlow 5.8s ease-in-out 1.2s infinite; }
+
+      .iso-flow {
+        stroke-dasharray: 6 6;
+        animation: flowDash 18s linear infinite;
+      }
+
+      @keyframes floatSlow {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-6px); }
+      }
+
+      @keyframes flowDash {
+        to { stroke-dashoffset: -180; }
+      }
+
+      .landing-section {
+        max-width: 1220px;
+        margin: 0 auto;
+        padding: 36px 28px;
+      }
+
+      .section-title-row {
+        text-align: center;
+        margin-bottom: 28px;
+      }
+
+      .section-title-row h2 {
+        font-family: var(--font-display);
+        font-size: 1.75rem;
+        font-weight: 700;
+        margin-bottom: 8px;
+      }
+
+      .section-title-row p {
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+
+      .workflow-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+      }
+
+      .workflow-card {
+        background: rgba(17, 24, 39, 0.72);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 24px;
+        transition: transform 0.2s ease, border-color 0.2s ease;
+      }
+
+      .workflow-card:hover {
+        transform: translateY(-3px);
+        border-color: rgba(245, 158, 11, 0.35);
+      }
+
+      .workflow-step {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+        margin-bottom: 16px;
+      }
+
+      .workflow-card h3 {
+        font-size: 1.08rem;
+        margin-bottom: 8px;
+      }
+
+      .workflow-card p {
+        color: var(--muted);
+        font-size: 0.9rem;
+        line-height: 1.55;
+      }
+
+      .portals-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 24px;
+      }
+
+      .portal-card {
+        background: rgba(17, 24, 39, 0.78);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 28px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 18px;
+      }
+
+      .portal-card.user-portal { border-top: 3px solid var(--accent); }
+      .portal-card.admin-portal { border-top: 3px solid #f59e0b; }
+
+      .portal-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+      }
+
+      .portal-list li {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .portal-list i { color: var(--success); font-size: 0.85rem; }
+
+      .landing-footer {
+        max-width: 1220px;
+        margin: 24px auto 0;
+        padding: 26px 28px 36px;
+        border-top: 1px solid var(--border);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        color: var(--muted);
+        font-size: 0.85rem;
+      }
+
+      @media (max-width: 960px) {
+        .landing-links { display: none; }
+        .hero-stage {
+          grid-template-columns: 1fr;
+          padding: 32px 22px;
+          margin: 8px 16px 24px;
+        }
+        .hero-copy { padding-left: 4px; }
+        .workflow-grid,
+        .portals-grid {
+          grid-template-columns: 1fr;
         }
       }
 
-      fetchData();
-      setInterval(fetchData, 10000);
+      @media (max-width: 560px) {
+        .landing-nav { padding: 16px; }
+        .hero-cta-group .btn { width: 100%; justify-content: center; }
+      }
+    </style>
+  </head>
+  <body class="landing-page">
+    <header class="landing-nav">
+      <a class="landing-brand" href="/">
+        <span class="brand-mark"><i class="fa fa-bolt"></i></span>
+        <span class="text-gradient">Querra</span>
+      </a>
+
+      <nav class="landing-links" aria-label="Primary">
+        <a href="#workflow">Workflow</a>
+        <a href="#portals">Portals</a>
+        <a href="/login">Sign In</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero-stage" aria-label="Complaint Management System overview">
+        <div class="hero-copy">
+          <div class="hero-pill">
+            <i class="fa fa-shield-halved"></i>
+            <span>Querra Complaint Platform</span>
+          </div>
+          <h1 class="hero-headline">
+            Complaint<br>
+            Management<br>
+            System
+          </h1>
+          <p class="hero-tagline">
+            Got an issue? We got you. Submit department-routed complaints, track real-time resolution timelines, and collaborate transparently between users and administrators.
+          </p>
+          <div class="hero-cta-group">
+            <a class="btn btn-amber" href="/login" id="heroPrimaryCta">
+              <i class="fa fa-right-to-bracket"></i> Launch Portal
+            </a>
+            <a class="btn btn-outline" href="/login?tab=signup" id="heroSecondaryCta">
+              <i class="fa fa-user-plus"></i> Register Account
+            </a>
+          </div>
+          <div class="hero-meta-strip">
+            <span><i class="fa fa-circle-check"></i> Department Routing</span>
+            <span><i class="fa fa-timeline"></i> Live Status Updates</span>
+            <span><i class="fa fa-bell"></i> Instant Notifications</span>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <!-- Custom Querra Isometric 3-Node Workflow Illustration -->
+          <svg class="iso-svg" viewBox="0 0 640 480" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Isometric workflow showing Complaint Submission, Tracking and Managing, and Admin Resolution">
+            <defs>
+              <linearGradient id="platTop" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#ffffff"/>
+                <stop offset="100%" stop-color="#e2e8f0"/>
+              </linearGradient>
+              <linearGradient id="platSide" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#94a3b8"/>
+                <stop offset="100%" stop-color="#cbd5e1"/>
+              </linearGradient>
+              <linearGradient id="amberGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fbbf24"/>
+                <stop offset="100%" stop-color="#ea580c"/>
+              </linearGradient>
+              <linearGradient id="purpleGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#7c5cfc"/>
+                <stop offset="100%" stop-color="#38d1ff"/>
+              </linearGradient>
+              <linearGradient id="screenBg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#1e293b"/>
+                <stop offset="100%" stop-color="#0f172a"/>
+              </linearGradient>
+            </defs>
+
+            <!-- Isometric stepped connectors -->
+            <path class="iso-flow" d="M 315 168 L 368 198 L 415 170" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/>
+            <path class="iso-flow" d="M 485 282 L 420 322 L 385 302" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/>
+            <path class="iso-flow" d="M 225 225 L 225 268 L 265 292" stroke="#fbbf24" stroke-width="2" stroke-opacity="0.7" stroke-linecap="round"/>
+
+            <!-- Connector junction nodes -->
+            <circle cx="368" cy="198" r="4" fill="#38d1ff"/>
+            <circle cx="420" cy="322" r="4" fill="#fbbf24"/>
+
+            <!-- NODE 1 (Top Left): Submit & Categorize -->
+            <g class="iso-float-1">
+              <!-- Platform shadow -->
+              <path d="M 145 162 L 245 104 L 345 162 L 245 220 Z" fill="#050811" opacity="0.55" transform="translate(0,18)"/>
+              <!-- Platform thickness -->
+              <path d="M 145 162 L 245 220 L 245 232 L 145 174 Z" fill="#94a3b8"/>
+              <path d="M 245 220 L 345 162 L 345 174 L 245 232 Z" fill="#cbd5e1"/>
+              <!-- Platform top -->
+              <path d="M 145 162 L 245 104 L 345 162 L 245 220 Z" fill="url(#platTop)"/>
+
+              <!-- Isometric Mobile/Portal Card -->
+              <g transform="translate(246, 30)">
+                <path d="M 0 22 L 72 -14 L 72 86 L 0 122 Z" fill="#334155"/>
+                <path d="M 4 24 L 68 -8 L 68 82 L 4 114 Z" fill="#f8fafc"/>
+                <!-- Card header bar -->
+                <path d="M 10 30 L 62 4 L 62 18 L 10 44 Z" fill="url(#purpleGrad)"/>
+                <!-- Ticket lines -->
+                <path d="M 12 54 L 54 33" stroke="#64748b" stroke-width="4" stroke-linecap="round"/>
+                <path d="M 12 68 L 46 51" stroke="#94a3b8" stroke-width="3.5" stroke-linecap="round"/>
+                <path d="M 12 82 L 50 63" stroke="#cbd5e1" stroke-width="3.5" stroke-linecap="round"/>
+                <!-- Status star badge -->
+                <circle cx="52" cy="76" r="10" fill="url(#amberGrad)"/>
+                <path d="M 52 70 L 54 74 L 58 75 L 55 78 L 56 82 L 52 80 L 48 82 L 49 78 L 46 75 L 50 74 Z" fill="#fff"/>
+              </g>
+
+              <!-- Stylized user figures raising issue tags -->
+              <g transform="translate(188, 108)">
+                <rect x="6" y="22" width="10" height="24" rx="4" fill="#ef4444"/>
+                <circle cx="11" cy="14" r="6" fill="#fde68a"/>
+                <rect x="26" y="26" width="10" height="22" rx="4" fill="#38bdf8"/>
+                <circle cx="31" cy="18" r="6" fill="#fed7aa"/>
+                <rect x="46" y="18" width="10" height="26" rx="4" fill="#22c55e"/>
+                <circle cx="51" cy="10" r="6" fill="#fde68a"/>
+                <!-- Floating priority pill -->
+                <rect x="14" y="-6" width="32" height="14" rx="7" fill="url(#amberGrad)"/>
+              </g>
+
+              <!-- Chat notification bubble -->
+              <circle cx="328" cy="132" r="13" fill="#38bdf8"/>
+              <circle cx="323" cy="132" r="1.8" fill="#fff"/>
+              <circle cx="328" cy="132" r="1.8" fill="#fff"/>
+              <circle cx="333" cy="132" r="1.8" fill="#fff"/>
+
+              <text x="136" y="196" fill="#e2e8f0" font-family="Inter, sans-serif" font-size="14" font-weight="600" transform="rotate(30 136 196)">Submit &amp; Route</text>
+            </g>
+
+            <!-- NODE 2 (Right): Admin Escalation & Updates -->
+            <g class="iso-float-2">
+              <!-- Platform shadow -->
+              <path d="M 385 215 L 485 157 L 585 215 L 485 273 Z" fill="#050811" opacity="0.55" transform="translate(0,18)"/>
+              <!-- Platform thickness -->
+              <path d="M 385 215 L 485 273 L 485 285 L 385 227 Z" fill="#94a3b8"/>
+              <path d="M 485 273 L 585 215 L 585 227 L 485 285 Z" fill="#cbd5e1"/>
+              <!-- Platform top -->
+              <path d="M 385 215 L 485 157 L 585 215 L 485 273 Z" fill="url(#platTop)"/>
+
+              <!-- Glow aura behind laptop -->
+              <ellipse cx="485" cy="150" rx="56" ry="42" fill="#f59e0b" opacity="0.22"/>
+
+              <!-- Isometric Admin Laptop -->
+              <g transform="translate(425, 98)">
+                <!-- Screen -->
+                <path d="M 22 14 L 106 -16 L 106 58 L 22 88 Z" fill="#1e293b"/>
+                <path d="M 26 18 L 102 -10 L 102 54 L 26 82 Z" fill="url(#screenBg)"/>
+                <!-- Admin avatar inside console -->
+                <circle cx="64" cy="30" r="14" fill="url(#purpleGrad)" opacity="0.9"/>
+                <circle cx="64" cy="26" r="5.5" fill="#fde68a"/>
+                <path d="M 55 40 C 57 34, 71 34, 73 40" fill="#e2e8f0"/>
+                <!-- Keyboard base -->
+                <path d="M 22 88 L 106 58 L 132 82 L 48 112 Z" fill="#cbd5e1"/>
+                <path d="M 36 90 L 98 68 L 114 82 L 52 104 Z" fill="#64748b" opacity="0.45"/>
+              </g>
+
+              <!-- Admin figures -->
+              <rect x="424" y="176" width="11" height="28" rx="4" fill="#0f766e"/>
+              <circle cx="429.5" cy="168" r="6" fill="#fed7aa"/>
+              <rect x="526" y="182" width="11" height="26" rx="4" fill="#7c5cfc"/>
+              <circle cx="531.5" cy="174" r="6" fill="#fde68a"/>
+
+              <text x="488" y="294" fill="#e2e8f0" font-family="Inter, sans-serif" font-size="14" font-weight="600" transform="rotate(28 488 294)">Admin Resolution</text>
+            </g>
+
+            <!-- NODE 3 (Bottom Center): Tracking & Managing -->
+            <g class="iso-float-3">
+              <!-- Platform shadow -->
+              <path d="M 195 322 L 295 264 L 395 322 L 295 380 Z" fill="#050811" opacity="0.55" transform="translate(0,18)"/>
+              <!-- Platform thickness -->
+              <path d="M 195 322 L 295 380 L 295 392 L 195 334 Z" fill="#94a3b8"/>
+              <path d="M 295 380 L 395 322 L 395 334 L 295 392 Z" fill="#cbd5e1"/>
+              <!-- Platform top -->
+              <path d="M 195 322 L 295 264 L 395 322 L 295 380 Z" fill="url(#platTop)"/>
+
+              <!-- Isometric Dashboard Monitor -->
+              <g transform="translate(268, 212)">
+                <path d="M 0 28 L 96 -22 L 96 58 L 0 108 Z" fill="#0f172a"/>
+                <path d="M 4 30 L 92 -16 L 92 54 L 4 100 Z" fill="#f8fafc"/>
+                <!-- Chart & status bars -->
+                <path d="M 12 48 L 40 33 L 40 62 L 12 77 Z" fill="url(#amberGrad)" opacity="0.9"/>
+                <path d="M 46 28 L 84 8 L 84 30 L 46 50 Z" fill="url(#purpleGrad)" opacity="0.85"/>
+                <path d="M 14 84 L 80 50" stroke="#22c55e" stroke-width="4" stroke-linecap="round"/>
+                <!-- Monitor stand -->
+                <path d="M 42 84 L 54 78 L 54 96 L 42 102 Z" fill="#334155"/>
+              </g>
+
+              <!-- User standing on glowing status pad -->
+              <ellipse cx="256" cy="328" rx="20" ry="11" fill="#f43f5e" opacity="0.28"/>
+              <ellipse cx="256" cy="324" rx="14" ry="8" fill="#fb7185"/>
+              <rect x="251" y="294" width="10" height="24" rx="4" fill="#64748b"/>
+              <circle cx="256" cy="286" r="5.5" fill="#fde68a"/>
+
+              <!-- Magnifying glass icon (Track Complaint) -->
+              <g transform="translate(310, 326)">
+                <ellipse cx="0" cy="0" rx="11" ry="7" stroke="#e11d48" stroke-width="3" fill="#fff"/>
+                <line x1="8" y1="4" x2="18" y2="10" stroke="#e11d48" stroke-width="3.5" stroke-linecap="round"/>
+              </g>
+
+              <text x="206" y="394" fill="#e2e8f0" font-family="Inter, sans-serif" font-size="14" font-weight="600" transform="rotate(28 206 394)">Tracking &amp; Managing</text>
+            </g>
+          </svg>
+        </div>
+      </section>
+
+      <section class="landing-section" id="workflow">
+        <div class="section-title-row">
+          <h2>How Querra Works</h2>
+          <p>Three structured steps from issue submission to verified resolution.</p>
+        </div>
+        <div class="workflow-grid">
+          <article class="workflow-card">
+            <div class="workflow-step" style="background:rgba(245,158,11,0.14);color:#fbbf24;">
+              <i class="fa fa-plus-circle"></i>
+            </div>
+            <h3>1. Submit &amp; Categorize</h3>
+            <p>Users file complaints with title, department, category, and clear descriptions routed directly to the responsible team.</p>
+          </article>
+          <article class="workflow-card">
+            <div class="workflow-step" style="background:rgba(124,92,252,0.15);color:#a78bfa;">
+              <i class="fa fa-magnifying-glass-location"></i>
+            </div>
+            <h3>2. Track Live Status</h3>
+            <p>Search any complaint by ID to inspect real-time status stages (Open, In Progress, Resolved) and the full audit timeline.</p>
+          </article>
+          <article class="workflow-card">
+            <div class="workflow-step" style="background:rgba(34,197,94,0.14);color:#4ade80;">
+              <i class="fa fa-bell"></i>
+            </div>
+            <h3>3. Resolve &amp; Notify</h3>
+            <p>Admins assign priorities, log remarks, and update complaint status—automatically notifying the user in their dashboard.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="landing-section" id="portals">
+        <div class="section-title-row">
+          <h2>Choose Your Portal</h2>
+          <p>Dedicated role-based workspaces for users and administrators.</p>
+        </div>
+        <div class="portals-grid">
+          <div class="portal-card user-portal">
+            <div>
+              <h3 style="font-size:1.25rem;margin-bottom:8px;"><i class="fa fa-user" style="color:var(--accent);margin-right:8px;"></i>User Portal</h3>
+              <p class="muted" style="margin-bottom:16px;">Raise new issues and monitor resolution progress in one place.</p>
+              <ul class="portal-list">
+                <li><i class="fa fa-check"></i> Submit complaints by department &amp; category</li>
+                <li><i class="fa fa-check"></i> Filter personal tickets &amp; view timelines</li>
+                <li><i class="fa fa-check"></i> Receive instant status update notifications</li>
+              </ul>
+            </div>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;">
+              <a class="btn btn-primary" href="/login"><i class="fa fa-right-to-bracket"></i> User Login</a>
+              <a class="btn btn-outline" href="/login?tab=signup"><i class="fa fa-user-plus"></i> Sign Up</a>
+            </div>
+          </div>
+
+          <div class="portal-card admin-portal">
+            <div>
+              <h3 style="font-size:1.25rem;margin-bottom:8px;"><i class="fa fa-shield-halved" style="color:#fbbf24;margin-right:8px;"></i>Admin Portal</h3>
+              <p class="muted" style="margin-bottom:16px;">Manage all complaints, departments, categories, and system analytics.</p>
+              <ul class="portal-list">
+                <li><i class="fa fa-check"></i> Update status, priority, and admin remarks</li>
+                <li><i class="fa fa-check"></i> View department breakdowns &amp; 7-day trends</li>
+                <li><i class="fa fa-check"></i> Manage departments, categories, and user list</li>
+              </ul>
+            </div>
+            <div>
+              <a class="btn btn-amber" href="/login"><i class="fa fa-shield-halved"></i> Admin Login</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="landing-footer">
+      <div><strong>Querra</strong> &copy; 2026 &mdash; Complaint Management System</div>
+      <div>Track every issue.</div>
+    </footer>
+
+    <script>
+      // Update primary CTAs when an active authenticated session already exists
+      (async function syncSessionCta() {
+        try {
+          const res = await fetch('/api/auth/session');
+          if (!res.ok) return;
+          const json = await res.json();
+          if (!json.success || !json.user) return;
+          const dest = json.user.role === 'admin' ? '/admin_dashboard' : '/user_dashboard';
+          const label = '<i class="fa fa-gauge-high"></i> Go to Dashboard';
+          const heroCta = document.getElementById('heroPrimaryCta');
+          if (heroCta) {
+            heroCta.href = dest;
+            heroCta.innerHTML = label;
+          }
+        } catch (e) {
+          // Keep default Login CTAs when unauthenticated or offline
+        }
+      })();
     </script>
-  
-<div id="logoutModalOverlay" class="logout-modal-overlay">
-  <div class="logout-modal">
-    <h3 style="margin-bottom:12px;"><i class="fa fa-right-from-bracket" style="color:var(--accent);"></i> Logout</h3>
-    <p style="margin-bottom:24px;" class="muted">Are you sure you want to logout?</p>
-    <div style="display:flex;gap:12px;justify-content:center;">
-      <button class="btn btn-outline" onclick="document.getElementById('logoutModalOverlay').classList.remove('active')">Cancel</button>
-      <button class="btn btn-primary" onclick="confirmLogout()">Logout</button>
-    </div>
-  </div>
-</div>
-<script>
-  if(document.getElementById('logoutLink')) {
-    document.getElementById('logoutLink').replaceWith(document.getElementById('logoutLink').cloneNode(true));
-    document.getElementById('logoutLink').addEventListener('click', (e) => {
-      e.preventDefault();
-      document.getElementById('logoutModalOverlay').classList.add('active');
-    });
-  }
-  async function confirmLogout() {
-    await fetch('/api/auth/logout', {method:'POST'});
-    window.location.href = '/login';
-  }
-</script>
-</body>
+  </body>
 </html>

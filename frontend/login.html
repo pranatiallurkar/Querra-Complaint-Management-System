@@ -154,6 +154,12 @@
         });
       });
 
+      // Open the Sign Up tab automatically when navigated with ?tab=signup
+      if (new URLSearchParams(window.location.search).get('tab') === 'signup') {
+        const signupBtn = document.querySelector('.tab-btn[data-tab="signup"]');
+        if (signupBtn) signupBtn.click();
+      }
+
       // Admin Login: verify credentials and enforce admin role before redirecting
       document.getElementById('adminLoginForm').addEventListener('submit', async e => {
         e.preventDefault();
