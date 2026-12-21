@@ -7,7 +7,7 @@
 [![Database](https://img.shields.io/badge/Database-MySQL-orange.svg)](https://www.mysql.com/)
 [![Deployment](https://img.shields.io/badge/Deployment-Render-purple.svg)](https://render.com/)
 
-**Live Application:** https://querra-complaint-management-system.onrender.com/login
+**Live Application:** https://querra-complaint-management-system-1.onrender.com/login
 
 ---
 
